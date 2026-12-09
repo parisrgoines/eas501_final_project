@@ -5,12 +5,6 @@ format:
     html: 
         embed-resources: true
         toc: true
-    revealjs:
-      theme: simple
-      slide-number: true
-      scrollable: true
-      transition: fade
-      embed-resources: true 
 date: today
 keywords: Michigan Timber and Forested Land 
 abstract: A look at the extent of Michigan's history in commercial forestry land acreage and ownership patterns.
