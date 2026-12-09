@@ -1,0 +1,11 @@
+name: parisray_final
+title:
+username: parisrgoines
+account: parisrgoines
+server: connect.posit.cloud
+hostUrl: https://api.connect.posit.cloud/v1
+appId: 01a257b6-4b0d-d219-273f-0a0c141a657c
+appGuid:
+bundleId:
+url: https://connect.posit.cloud/parisrgoines/content/01a257b6-4b0d-d219-273f-0a0c141a657c
+version: 1

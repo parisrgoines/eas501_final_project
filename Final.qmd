@@ -1,0 +1,447 @@
+---
+title: "A View at Michigan's Commercial Forestry from 1976-2025"
+author: "Paris R. Goines"
+format:
+    html: 
+        embed-resources: true
+        toc: true
+    revealjs:
+      theme: simple
+      slide-number: true
+      scrollable: true
+      transition: fade
+      embed-resources: true 
+date: today
+keywords: Michigan Timber and Forested Land 
+abstract: A look at the extent of Michigan's history in commercial forestry land acreage and ownership patterns.
+bibliography: final_references.bib
+---
+## Abstract 
+
+To better understand Michigan’s recent forestry history, we analyzed three datasets from the Michigan DNR and the USDA Forest Inventory and Analysis (FIA) program. A forest stand’s extent and management type can affect ecosystem function and health. To understand Michigan’s commercial forestry landscape, parameters including forested acreage enrolled in or eligible for the Michigan Commercial Forest Program (CFP) were examined. Shifts in forest expansion, ownership shares in forested acreage, tree growth data, and geographic distribution were analyzed. Visualizing trends in these parameters between 1976 and 2025 provided insight into environmental and ecological conditions of forestry parcels. Results found that parcelization and changes in forest land ownership across the state may be contributing to reduced CFP land enrollment, which could have negative ecological repercussions. Surveying forested land in Michigan has become more efficient and provides greater information for land-management decision-making for ecosystem health and function. Finally, results indicate that Michigan’s Upper Peninsula provides extensive forested habitat and economic benefits, and development of biodiversity conservation plans is necessary to maintain a forestry economy in the future. 
+
+## Introduction
+Michigan has a long history of commercial forestry, with significant implications for biodiversity and land use [@dickmann2016]. The management of Michigan's Upper Peninsula, in particular, is important to understanding the past and future of forestry in Michigan, as it holds a large proportion of the state's forested land [@gc2023]. Landowners and managers have the power to define ecosystem health and function through management practices, including silviculture and development. Land parcelization, particularly after the 1990s, reduced forest tract size and shifted ownership from private and forest-industry groups to large-scale investors [@froese2007large]. This has implications for public access and habitat availability. Commercial forest parcel data from the Michigan Department of Natural Resources (DNR) reveals patterns in ownership and extent of Michigan commercial forests over time [@midnr2025]. Data from the USDA's Forest Inventory and Analysis (FIA) program may expand knowledge of tree growth and productivity in Commercial Forest Program (CFP)-eligible and enrolled land, serve as an example of adaptive monitoring efforts [@labau2007], and highlight areas for further research. Overall, data analysis provides a picture of how the commercial forestry landscape has changed in Michigan over time.
+ 
+
+# Research Question
+> **How has the commercial forestry landscape changed in Michigan between 1976 and 2025?**
+
+# Methods
+## Data and Provenance
+| | Michigan DNR Commercial Forest Parcels|
+|-|---------------------------------------|
+| Provider | @midnr2025 |
+| Landing Page | <https://gis-midnr.opendata.arcgis.com/datasets/midnr::michigan-dnr-commercial-forest-parcels/about> |
+| Access Date | October 5th, 2026 |
+| Version | NA |
+| Coverage | Michigan |
+| Important Variables| Parcel ID, Year, County Name, Acres, Owner Type, Parcel Status | 
+| Licensing | Public Record |
+| Limitations | Unknown |
+
+| | Michigan Tree Growth, Regeneration, and Mortality Estimates |
+|-|---------------------------------------|
+| Provider | @usdafia2025 |
+| Landing Page | <https://apps.fs.usda.gov/fia/datamart/datamart.html> |
+| Access Date | October 7th, 2026 |
+| Version | 1.7.4 |
+| Coverage | Michigan |
+| Important Variables| Inventory Year, Plot Control Number, Estimation Type, Estimate, Estimation Units, Trees Per Acre Growth - Unadjusted, Annual Net Growth, Mortality | 
+| Licensing | Public Record |
+| Limitations | LARGE dataset, coded information |
+
+| | Michigan Condition |
+|-|--------------------|
+| Provider | @usdafia2025 |
+| Landing Page | <https://apps.fs.usda.gov/fia/datamart/datamart.html> |
+| Access Date | November 20th, 2026 |
+| Version | 1.7.4 |
+| Coverage | Michigan |
+| Important Variables| Plot Control Number, Ownership Type | 
+| Licensing | Public Record |
+| Limitations | Must be combined with other FIA datasets for use |
+
+## Dataset Units
+**Commerical Forest Parcels (`cf`):** Shows how land enrollment in Michigan's Commerical Forest program has changed over time based on acreage counted each year/decade. Important variables include: 
+
+| Variable Unit | Description |
+|---------------|-------------|
+|`parID` | Parcel ID |
+| `ListYear` | Year of parcel listing with DNR |
+|`CountyName`| County of parcel |
+| `Acres`| Acreage of parcel |
+| `OwnerType`| Ownership type (Private Individual(s), Trust, Forest Industry) |
+| `Parcel Status`| Status as a commercial forest parcel (Active/Inactive) |
+
+**Michigan Tree Growth, Regeneration, and Mortality Estimates (`fia`)**: Shows biological timber producivity through annual net volume growth per tree in cubic feet (`ANN_NET_GROWTH`) across MI's timberland plots by year. Derived from field data collected across a systematic network of fixed-radius forest monitoring plots located on public and private land [@usfs2026]. Important variables include: 
+
+| Variable Unit | Description |
+|---------------|-------------|
+| `INVYR`| Inventory Year; year of measurement |
+| `PLT_CN`| Plot Control Number; ID code for each plot sampled |
+| `ESTN_TYPE`| Estimation Type; type of wood volume being measured. `GS`: Growing Stcok, `SL`: Sawtimber |
+| `ESTIMATE`| Wood volume estimation value |
+| `ESTN_UNITS`| Estimation Units; Wood volume estimation units (Cubic feet or board-foot) |
+| `TPAGROW_UNADJ`| Trees Per Acre Growth- Unadjusted; expansion factor, shows how many trees per acre that indv sample tree represents on the plot |
+| `ANN_NET_GROWTH`| Annual Net Growth; average yearly change in wood voume (cubic feet) for a given tree between years of measurements - volume of `mortality`|
+| `MORTALITY`| volume of wood volume lost to tree mortality |
+| `Decade`| groups `INVYR` into 10-year blocks|
+| `net_growth_per_acre` | `ANN_NET_GROWTH` * `TPAGROW_UNADJ`: scales each tree's growth up to a per-acre rate, so we can sum all trees on a plot
+
+**Michigan Condition (`cond`)**: A secondary USDA FIA table that includes land ownership of plots sampled. We can't directly match plots to individual MI Commerical Forest Program parcels, so instead we filter FIA data to plots within Private Timberland, which are non-public commercial or privately owned forests that are eligible for the MI Commerical Forest Program. Important variables include: 
+
+| Variable Unit | Description |
+|---------------|-------------|
+|`PLT_CN` | Plot Control Number; ID code for each plot sampled, also found in the `fia` dataset. 
+| `OWNGRPCD`| Numeric code identifying who owns the land of each plot  `10` = National Forest (public), `20` = Other federal (public), `30` = State and Local Government (public), `40` = Private; Owner groups eligible for MI Commerical Forest Program; includes Forest Industry, Timber INvestment Organizations, and Private Individuals |
+| `OWNCD`| Even more specific private ownership types; `41` = Coproate/Forest Industry, `45` = Individual/Family |
+
+> [Database User Guide](https://research.fs.usda.gov/understory/forest-inventory-and-analysis-database-user-guide-nfi) for the interpretation of FIA-sourced variable names and measures. [@usfs2025]
+
+# Analysis Workflow
+## 1. Data Inspection
+- **Load packages** - `tidyverse`, `data.table` for reading LARGE FIA dataset, `tigris` containing county data. 
+- **Select variables**/columns to keep
+    - FIA dataset too large otherwise, makes for faster computation and drops empty columns.
+    - Select for informative variables in the Condition dataset (`cond`) that will give insight into ownership of plots in the FIA dataset.
+```{r}
+#| results: hide
+#| warning: false
+
+#Load library packages
+library(tidyverse)
+library(data.table)
+library(tigris) 
+
+
+options(tigris_use_cache = TRUE)
+
+# Read in datasets
+cf <- read.csv("CommercialForestParcels.csv", header = TRUE)
+
+fia <- fread("MI_TREE_GRM_ESTN.csv", 
+    select = c("INVYR", "PLT_CN", "ESTN_TYPE", "TPAGROW_UNADJ", "ANN_NET_GROWTH"))
+
+cond <- fread("MI_COND.csv", select = c("PLT_CN", "OWNGRPCD", "OWNCD")) 
+```
+
+> Commercial Forests (`cf`) : 17200 Rows, 36 Columns
+
+> Forest Inventory and Analysis (`fia`): 3,543,039 Rows, 5 Columns
+
+> Condition (`cond`): 98346 Rows, 3 Columns
+
+## 2. Clean
+**Drop** uniteresting variables and empty columns, remove duplicates (`ParID`s in `cf`).
+
+**Filter** data to the last 50 years. Both datasets are large, and I'm only interested in looking at the last 50 years of change in MI forestry. 
+
+**Stanadardize** time windows - Create a `Decade` column to smooth survey gaps. This is particularly helpful for the FIA dataset, which did not have consistent sampling intervals until the 2000s [@labau2007]. This way the datasets can be compared and joined more easily as well.
+   
+```{r}
+cf_clean <- cf |>
+    select(ParID, ListYear, CountyName, Acres, OwnerType, ParcelStatus) |>
+        # Remove duplicate rows
+    distinct(ParID, .keep_all = TRUE) |>
+         #Group years into decades 
+    filter(ListYear >= 1976 & ListYear <= 2025) |>
+    mutate(Decade = paste0(floor(ListYear / 10) * 10, "s")
+    )
+
+fia_clean <- fia |>
+    filter(INVYR >= 1976 & INVYR <= 2025, ESTN_TYPE == "GS") |> #Drop "SL" ESTN_TYPE (Board Feet estimation values as measures of wood volume, which would double count trees in the growth measurement)
+    mutate(
+        Decade = paste0(floor(INVYR / 10) * 10, "s"), 
+        net_growth_per_acre = ANN_NET_GROWTH * TPAGROW_UNADJ
+    )
+```
+**Save** cleaned FIA dataset as its own .csv so that we no longer have to load the LARGE original file.
+```{r}
+fwrite(fia_clean, "MI_FIA_Growth_1976_2025.csv")
+```
+**Filter** `cond` data to Private Land (`OWNGRPCD == 40`) to only include data from plots owned privately and are thus eligible for MI's Commerical Forest Program.
+```{r}
+cond_private <- cond|>
+  filter(OWNGRPCD == 40) |> # Keep only Private land eligible for MI;s commercial Forest Program (excludes federal, state, local)
+  distinct(PLT_CN, .keep_all = TRUE)  # One row per plot
+```
+
+## 3. Transform 
+**Join Data** - Join ownership data in `cond_private` to cleaned FIA data (`fia_clean`) to make dataset of only MI Commerical Forest Program eligible tree growth data. 
+
+- Use `semi_join` to keep every row in `fia_private` whose plot (`PLT_CN`) is privately owned in the `cond` dataset. Save as its own file for easier processing. 
+
+```{r}
+#Join FIA tree growth and ownership data
+fia_private <- fia_clean |>
+    semi_join(cond_private, by = "PLT_CN")
+
+fwrite(fia_private, "MI_FIA_Private_Growth.csv")
+```
+
+**Summarize by Decade** - To see how variables change over time, group by decade and calculate ***summary statistics*** to work with rather than many observation rows by plot. 
+
+```{r}
+#Summarize commercial forest parcel data by decade
+cf_decade <- cf_clean |>
+    group_by(Decade) |>
+    summarise (
+        new_cf_acres = sum(Acres, na.rm = TRUE),
+        new_parcels = n(),
+        industry_share = mean(OwnerType == "Forest Industry", na.rm = TRUE)
+    )
+
+#Summarize private FIA plot tree growth data by decade
+fia_decade <- fia_private |>
+    group_by(Decade, INVYR, PLT_CN) |>
+    summarise(
+        plot_net_growth = sum(net_growth_per_acre, na.rm = TRUE), .groups = "drop") |>
+    group_by(Decade)|> 
+    summarise(
+        avg_plot_net_growth = mean(plot_net_growth, na.rm = TRUE),
+        median_plot_net_growth = median(plot_net_growth, na.rm = TRUE), plots_sampled = n()
+    )
+```
+
+***Commercial Forest Summary Statistics:*** 
+
+- `new_cf_acres` : Sum of commercial forest acreage across MI.
+- `new_parcels`: Count of individual parcels across MI. 
+- `industry_share`: Average proportion of Forest Industry as commerical parcel owners across MI in a given decade. 
+
+***FIA Summary Statistics:***
+
+- `plot_net_growth`: Sum of net growth per acre of private survey plots across MI.
+- `avg_plot_net_growth`: Average plot net growth of private survey plots across MI in a decade. 
+- `median_plot_net_growth`: Median plot net growth of private survey plots across MI in a decade. 
+-`plots_sampled`: Count of private plots sampled across MI in a decade. 
+
+**Summarize by Ownership** - To see how ownership shares of commerical forest parcels has changed over time.
+- In one dataframe, forest ownership types other than `Foest Industry` or `Private Individual(s)` becomes `Other` so that we can exclusively compare private and industrial acreage.
+- In another dataframe, summarize by ownership including all owner types, so that we can visualize the percentage shares over time in results. 
+```{r}
+ownership_all_types <- cf_clean |>
+  filter(!is.na(OwnerType)) |>
+  summarise(
+    new_cf_acres = sum(Acres, na.rm = TRUE),
+    parcel_count = n(),
+    .by = c(Decade, OwnerType)
+  ) |>
+  mutate(
+    pct_share = (new_cf_acres / sum(new_cf_acres)) * 100,
+    .by = Decade
+  )
+```
+**Combine Summaries** - Combine summaries of commerical forest parcels and FIA growth data over the last 50 years to begin to understand relationships between acreage and commerical forest eligible tree growth in MI. 
+```{r}
+michigan_50yr_summary <- cf_decade |>
+    left_join(fia_decade, by = "Decade")
+
+print(michigan_50yr_summary)
+```
+> There was no FIA inventory in the 1970s as the USDA Forest Service only measured in 1966, 1980, and 1993 before the year 2000, when they transitioned to yearly plot surveys [@labau2007]. There is commerical forest data for the 1970s, so the joined table contains an NA for the 1970s.
+
+> When evaluating/analyzing relationships between acreage and tree growth in MI, it must be noted that survey plots do not equate to commercial parcels. Exact locations of survey plots are hidden. Rather, we can evaluate associations between acreage and Commerical Forest Program-eligible tree growth data. 
+
+**Summarise County Data** - Summarize county data to understand how acreage of commerical forest parcels has differed amongst counties in Michigan over the past 50 years, giving insight into the spatial distribution of commerical parcels in this timeframe. We're particularly interested in counties with the most acreage added in the last 50 years. To do this:
+
+- Idenitfy the top 10 counties by acres added over the last 50 years.
+- Summarize top 10 counties by decade and plot to see temporal change.
+
+```{r}
+#Identify Top 10 Counties by acres added in the last 50 years
+top10counties <- cf_clean |>
+    group_by(CountyName) |>
+    summarise(total_acres_50yr = sum(Acres, na.rm = TRUE),
+        parcel_count = n(),
+        median_acres = median(Acres, na.rm = TRUE)) |>
+    arrange(desc(total_acres_50yr)) |>
+    slice_head(n = 10)
+
+print(top10counties)
+
+# Summarize the Top 10 Counties by decade and plot
+county_decade_plot_data <- cf_clean |>
+    filter(CountyName %in% top10counties$CountyName) |>
+    group_by(CountyName, Decade) |>
+    summarise(new_cf_acres = sum(Acres, na.rm = TRUE), .groups = "drop")
+```
+
+**Normalize County Data** - larger counties, like Marquette, have more capacity for additional raw acreage, which can act as a statistical bias. Standardizing the data can reveal patterns in acreage added while accounting for county size differences. 
+
+- **Pull** county acreage data from `tigris` package.
+- **Calculate** additional acreage of commercial forestry as a percentage of total acreage 
+```{r}
+mi_county_sizes <- counties(state = "MI", cb = TRUE, year = 2024) |>
+  as.data.frame() |>
+  transmute(
+    CountyName = NAME,
+    total_county_acres = ALAND * 0.000247105
+  )
+
+top10_standardized <- cf_clean |>
+  group_by(CountyName) |>
+  summarise(new_cf_acres = sum(Acres, na.rm = TRUE), .groups = "drop") |>
+  inner_join(mi_county_sizes, by = "CountyName") |>
+  mutate(pct_of_county_land = (new_cf_acres / total_county_acres) * 100) |>
+  arrange(desc(pct_of_county_land)) |>
+  slice_head(n = 10)
+
+print(top10_standardized)
+```
+- **Summarize** acreage by county and decade.
+- **Join** county size data to commerical forest parcel data based on Top 10 counties with standardized additional acreage data.
+```{r}
+# Sumamrize acres by County and Decade, then join county sized to get % per decade
+county_decade_pct <- cf_clean |>
+  filter(CountyName %in% top10_standardized$CountyName) |>
+  group_by(CountyName, Decade) |>
+  summarise(acres_added = sum(Acres, na.rm = TRUE), .groups = "drop") |>
+  left_join(mi_county_sizes, by = "CountyName") |>
+  mutate(pct_land_added = (acres_added / total_county_acres) * 100)
+
+print(county_decade_pct)
+```
+
+# Results
+## Commericial Forest Program Eligible Acres Added per Decade
+```{r}
+#| label: fig-cf-acres-added
+#| fig-cap: "Bar plot quantifying total additional acreage of MI Commerical Forest Program eligible land by decade over the last 50 years."
+
+cf_added_decades <- ggplot(michigan_50yr_summary, aes(x = Decade, y = new_cf_acres / 1000)) +
+  geom_col(fill = "#2E6F40") +
+  labs(
+    title = "Commercial Forest Program Eligible Land Added (1976–2025)",
+    subtitle = "Thousands of acres newly listed per decade",
+    x = "Decade",
+    y = "Acres Added (Thousands)"
+  ) +
+  theme_minimal()
+
+print(cf_added_decades)
+```
+
+## Percentage Share of Additional Acres by Decade
+```{r}
+#| label: fig-pct_share
+#| fig-cap: "Stacked bar chart displaying the percentage share of additional commerical forest parcel acreage by each ownership type across the last 50 years."
+ggplot(ownership_all_types, aes(x = Decade, y = pct_share, fill = OwnerType)) +
+  geom_col() +
+  geom_text(
+    aes(label = if_else(pct_share >= 4, paste0(round(pct_share, 0), "%"), "")),
+    position = position_stack(vjust = 0.5),
+    color = "white",
+    fontface = "bold",
+    size = 3.3
+  ) +
+  scale_fill_brewer(palette = "Set2") +  # Automatically colors up to 8 distinct categories cleanly
+  labs(
+    title = "Shift in Commercial Forest Ownership Mix by All Owner Types (1976–2025)",
+    subtitle = "Share of newly enrolled acreage by owner category within each decade",
+    x = "Decade",
+    y = "Percentage of Decade's Added Acreage (%)",
+    fill = "Owner Type"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+```
+
+## Average Net Tree Growth per Private Plot by Decade
+```{r}
+#| label: fig-avg-growth
+#| fig-cap: "Line graph illustrating the change in average annual net growth per decade (in cubic feet per acre per year) of trees across Forest Inventory and Analysis plots over the last 50 years."
+net_growth_decade <- ggplot(michigan_50yr_summary, aes(x = Decade, y = avg_plot_net_growth, group = 1)) +
+  geom_line(color = "#1B4F72", linewidth = 1.2) +
+  geom_point(color = "#1B4F72", size = 3) +
+  labs(
+    title = "Michigan Private Timberland Net Growth (1976–2025)",
+    x = "Decade",
+    y = "Avg Net Growth (cu. ft. / acre)"
+  ) +
+  theme_minimal()
+
+print(net_growth_decade)
+```
+
+## Top 10 Counties by Raw Acres Added from 1976-2025
+```{r} 
+#| label: fig-county-acres-raw
+#| fig-cap: "Visualization of the top 10 Michigan counties by raw acreage of commercial forest parcels added in that county over the last 50 years"
+ggplot(county_decade_plot_data, 
+       aes(x = reorder(CountyName, new_cf_acres, sum), y = new_cf_acres / 1000, fill = Decade)) +
+  geom_col() +
+  coord_flip() +
+  labs(
+    title = "Top 10 Michigan Counties: Raw Commercial Forest Expansion (1976–2025)",
+    subtitle = "Commerical Forest acres added by county, by decade",
+    x = "County",
+    y = "Acres Newly Listed (Thousands)",
+    fill = "Decade"
+  ) +
+  theme_minimal()
+```
+
+## Top 10 Counties by Standardized Acres Added from 1976-2025
+```{r}
+#| label: fig-county-acres-standard
+#| fig-cap: "Visualization of the top 10 Michigan counties by acreage of commerical forest parcels added in that county over the last 50 years as a proportion of total acreage within the county."
+ggplot(county_decade_pct,
+       aes(x = reorder(CountyName, pct_land_added, sum), y = pct_land_added, fill = Decade)) +
+  geom_col() +
+  coord_flip() +
+  labs(
+    title = "Top 10 Michigan Counties: Standardized Commercial Forest Expansion (1976–2025)",
+    subtitle = "Commercial Forest acres added as a percentage of total county land area, by decade", 
+    x = "County",
+    y = "Percentage of Total County Land Area (%)",
+    fill = "Decade"
+  ) +
+  theme_minimal()
+```
+
+# Discussion 
+## Commerical Forest Program Eligible Land Trends
+
+Seen in @fig-cf-acres-added, the 1980s saw the greatest increase in Commercial Forest Program (CFP) eligible land over the last 50 years, at just under 800,000 acres of land added. It should be noted that these results are not meant to display total additional commercial forest acreage across Michigan over this time period, as not all private land included in the FIA data may be commercially forested; rather, it is eligible for the DNR's CFP. This is still useful as it gives insight into site conditions of this acreage, in that they are forested and have stand matrices suitable for timber harvest at the time of addition or in the near future from the time of addition.
+
+Since the 1980s, the addition of CFP-eligible land has been on a downward trend. There could be a variety of explanations for this trend. One study reported that parcelization of forested land has increased over recent years in Michigan, in addition to rising disintegration of forest products in industry [@gc2023]. "Parcelization" is the process of subdividing land under a single ownership into smaller parcels with diverse ownership [@froese2007large]. Decreased forest tract size and changes in forest ownership have led to increased timber production costs [@gc2023]. In Michigan's Upper Peninsula (UP), more than one million acres of corporate forestland changed ownership between 2005 and 2006, shifting away from timber product companies to large-tract forestland investors [@froese2007large]. This could contribute to a slowed expansion of CFP-eligible and enrolled land over the last 25 years. @fig-pct_share illustrates the percent share of each ownership type in commercial forest expansion in Michigan over the last 50 years. We see reduced Forest Industry shares in added acreage since the 1970s, and increased shares by "other business." These businesses could include smaller family-owned businesses, or timber investment management organizations (TIMO) and real estate investment trusts (REIT). Shares by private individuals have also declined since the 1990s. The ecological significance of these trends lies in the management of these lands.
+
+Increased parcelization and reduced large-tract ownership typically reduce public access and wildlife habitat as associated infrastructure (roads, buildings, etc.) results in forest fragmentation [@froese2007large]. Unlike REIT and TIMO land, private land enrolled in the Michigan Commercial Forest Program is required to develop a forest management plan in partnership with a registered forester [@midnr_cf], who may require silviculture best practices. Forest management decisions have implications for stand health. For example, high levels of mechanical tree harvest result in increased erosion. Manual invasive species control can open the understory for native plant species. This can increase advance regeneration, resulting in heterogeneously aged stands that are more structurally complex than even-aged stands and thus provide greater habitat and ecosystem services, and are less vulnerable to high mortality from pathogens or environmental events. 
+
+Purely based on ownership types, we cannot know the exact ecological conditions of a parcel, but this does provide a preliminary understanding of potential silvicultural practices and development. From here, further research could be done to understand the distribution of forest treatment types based on other DNR datasets that include management practice information.
+
+## Tree Growth Over Time and Surveying
+
+@fig-avg-growth displays the change in average annual net growth of trees per decade across privately owned Forest Inventory and Analysis plots over the last 50 years. Here, we see a spike in average net growth beginning in the 2000s. This trend, while seemingly significant, is likely the result of the transition of the USDA Forest Service to annual plot surveying after the year 2000 in Michigan. Prior to this, surveys were performed at inconsistent intervals [@labau2007]. While we cannot reliably analyze the ecological significance of the increase in average net growth after 2000, we can discuss the significance of annual surveying rather than intermittent surveying. 
+
+Yearly surveys provide ecologists and foresters with a more detailed understanding of forest dynamics, including growth, mortality, forest succession, etc., than intermittent surveying. In 1996, a researcher associated with the USDA Forest Service published a review of the concept of "adaptive monitoring" and ways in which the Forest Service may integrate this into ecological monitoring. He noted that successful monitoring efforts must be up-to-date, precise, consistent, accessible, and well-documented so that adaptive management may be executed and directions and priorities may be refined. In 1996, the Forest Inventory and Analysis initiative was an example of an emerging adaptive monitoring system that was evolving to produce more timely information, quickly respond to new issues and concerns, and incorporate more efficient technologies in remote sensing, modeling, and statistics [@czaplewski1996continuous]. Today, annual data provided by the FIA can be used to better understand forest dynamics over various time intervals, so that we may predict timber production but also ecosystem function and challenges. We recommend further utilizing FIA datasets to better understand these parameters across Michigan. 
+
+## Geospatial Patterns in Forestry
+
+Finally, the distribution of commercial forest expansion is summarized in both @fig-county-acres-raw and @fig-county-acres-standard. Based purely on raw acreage, Marquette County has seen the greatest increase in commercial forest acreage over the last 50 years, at around 150,000 acres since 1976, and had the fastest rate of increase in the 1980s. Keweenaw County, on the other hand, has seen the greatest increase in acreage of commercial forests as a proportion of total county size, as seen in @fig-county-acres-standard. The standardization of additional acreage does not change our evaluation of general geospatial trends in commercial forest expansion in Michigan, though, in that both analyses found that the most commercial forest acreage was added in Michigan's Upper Peninsula (UP) over the last 50 years. According to one study, the UP accounts for only 29% of MI's land area, but held 45% of the state's forests in 2023 [@gc2023].
+
+This may give some insight into the ecological and economic conditions of Michigan's U.P. In 2003, Michigan's forest products industry had statewide sales of $11.2 billion, with 22% of those sales in the UP. Additionally, almost half of the manufacturing jobs in the UP were associated with the forest products industries at that time [@froese2007large]. This in part explains the abundance of commercial forestry in the UP. 
+
+Understanding the distribution of forested land is helpful in understanding habitat availability. Michigan lies at a unique place geographically, with a "Vegetative Tension Zone" that splits the southern lower peninsula from the rest of the state. North of this tension zone is where many colder-climate species may thrive, including boreal communities in the northern lower peninsula and throughout the upper peninsula. These species are particularly threatened as global warming shifts climatic zones, reducing potential for distribution and pushing northern species even farther north. Michigan's UP provides unique resources that must be preserved for the welfare of humans and non-humans alike. Understanding the extent of forestry in these places, and the practices used to manage these land tracts, is critical in preserving habitat and ecosystem services through climate change. 
+
+## Limitations 
+To gain a more detailed understanding of the ecological conditions in commercial forest parcels, further data must be analyzed, including that of growth, mortality, soil conditions, vegetative cover, hydrologic regimes, fragmentation, land-use, etc. This data evaluation provides preliminary understandings of what the commercial forestry landscape looks like in Michigan, and may be used in evaluating target locations and challenges in forestry as an industry and tool for ecological management. 
+
+# Conclusion
+Over the last 50 years, Michigan's commercial forestry landscape has experienced changes in ownership and expansion rates. Parcellation and shifts in ownership of forests has resulted in reduced commercial forest expansion throughout the state since the 1980s. Michigan's upper peninsula, holding a large share of commercial forest land, has the most potential for drastic changes in forested land cover through changes in ownership, management, and the impacts of climate change going into the future.
+
+# Data and Code Availability 
+Shareable data can be found on the landing pages of the Michigan DNR Forest Commercial Forest Program open data portal and the USDA Forest Service Forest Inventory and Analysis DataMart. Code can be found at #########
+
+# Gen AI Statement
+Generative AI was used in the making of code for data cleaning, transformation, and graphic results. Code was manually inspected and verified for consistency and accuracy of outputs. No Gen AI was used in establishing research context, direction and research parameters, or the interpretation of results, including the development of discussion points and conclusion.  
+
+# To-DO
+- Data code and availability?
+
+# References
+
+
+
